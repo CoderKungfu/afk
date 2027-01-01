@@ -4,21 +4,21 @@ dotenv () {
   set -a
   if [ -f .afkconfig ]; then
     echo "[AFK] Reading .afkconfig from current folder..."
-    . .afkconfig
-  elif [ -f $HOME/.afkconfig ]; then
+    . ./.afkconfig
+  elif [ -f "$HOME/.afkconfig" ]; then
     echo "[AFK] Reading .afkconfig from $HOME..."
-    . $HOME/.afkconfig
+    . "$HOME/.afkconfig"
   fi
   set +a
 }
 
 can_start () {
-  if [[ -z "${AFK_BOT_TOKEN}" ]]; then
+  if [ -z "${AFK_BOT_TOKEN}" ]; then
     echo "[AFK] ERROR: Must provide AFK_BOT_TOKEN in environment" 1>&2
     exit 1
   fi
 
-  if [[ -z "${RECIPIENT_ID}" ]]; then
+  if [ -z "${RECIPIENT_ID}" ]; then
     echo "[AFK] ERROR: Must provide RECIPIENT_ID in environment" 1>&2
     exit 1
   fi
@@ -54,13 +54,11 @@ COMMAND="$*"
 echo "[AFK] Command: $COMMAND"
 echo "[AFK] ======================="
 
-set -x
-"$@"
-RESULT=$?
-set +x
+COMMAND_STATUS=0
+"$@" 2>&1 || COMMAND_STATUS=$?
 
 echo "[AFK] ======================="
-if [ $RESULT -eq 0 ]; then
+if [ "$COMMAND_STATUS" -eq 0 ]; then
   echo "[AFK] Outcome: ✅ Success"
   send_message "✅ Pass" "$COMMAND"
 else
