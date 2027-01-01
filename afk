@@ -1,25 +1,36 @@
 #!/bin/sh
 
+afk_status () {
+  if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ -n "${TERM:-}" ] && [ "$TERM" != dumb ] &&
+    afk_color=$(tput setaf "$1" 2>/dev/null) &&
+    afk_reset=$(tput sgr0 2>/dev/null); then
+    printf '%s%s%s\n' "$afk_color" "$2" "$afk_reset"
+  else
+    printf '%s\n' "$2"
+  fi
+}
+
 dotenv () {
   set -a
-  if [ -f .afkconfig ]; then
-    echo "[AFK] Reading .afkconfig from current folder..."
-    . .afkconfig
-  elif [ -f $HOME/.afkconfig ]; then
+  if [ -f "$HOME/.afkconfig" ]; then
     echo "[AFK] Reading .afkconfig from $HOME..."
-    . $HOME/.afkconfig
+    . "$HOME/.afkconfig"
+  fi
+  if [ -f .afkconfig ] && [ "${PWD%/}" != "${HOME%/}" ]; then
+    echo "[AFK] Reading .afkconfig from current folder..."
+    . ./.afkconfig
   fi
   set +a
 }
 
 can_start () {
-  if [[ -z "${AFK_BOT_TOKEN}" ]]; then
-    echo "[AFK] ERROR: Must provide AFK_BOT_TOKEN in environment" 1>&2
+  if [ -z "${AFK_BOT_TOKEN}" ]; then
+    afk_status 1 "[AFK] ERROR: Must provide AFK_BOT_TOKEN in environment" >&2
     exit 1
   fi
 
-  if [[ -z "${RECIPIENT_ID}" ]]; then
-    echo "[AFK] ERROR: Must provide RECIPIENT_ID in environment" 1>&2
+  if [ -z "${RECIPIENT_ID}" ]; then
+    afk_status 1 "[AFK] ERROR: Must provide RECIPIENT_ID in environment" >&2
     exit 1
   fi
 }
@@ -42,11 +53,11 @@ send_message() {
 dotenv
 can_start
 
-echo "[AFK] Starting AFK..."
+afk_status 6 "[AFK] Starting AFK..."
 if [ $# -eq 0 ]
   then
-    echo "[AFK] Please input command.
-    Example usage:
+    afk_status 3 "[AFK] Please input command."
+    echo "    Example usage:
     afk [command]"
     exit 1
 fi
@@ -54,17 +65,15 @@ COMMAND="$*"
 echo "[AFK] Command: $COMMAND"
 echo "[AFK] ======================="
 
-set -x
-"$@"
-RESULT=$?
-set +x
+COMMAND_STATUS=0
+"$@" 2>&1 || COMMAND_STATUS=$?
 
 echo "[AFK] ======================="
-if [ $RESULT -eq 0 ]; then
-  echo "[AFK] Outcome: ✅ Success"
+if [ "$COMMAND_STATUS" -eq 0 ]; then
+  afk_status 2 "[AFK] Outcome: ✅ Success"
   send_message "✅ Pass" "$COMMAND"
 else
-  echo "[AFK] Outcome: ❌ Failed"
+  afk_status 1 "[AFK] Outcome: ❌ Failed"
   send_message "❌ Failed" "$COMMAND"
 fi
 

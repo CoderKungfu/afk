@@ -19,7 +19,7 @@ Use this utility to notify you on Telegram when your long running command finish
     RECIPIENT_ID=<chat_id of recipient - either a person or a group>
     ```
 
-    **_Note:_ `afk` will first look in your current folder for a `.afkconfig` file before looking inside `$HOME`.**
+    **_Note:_ `afk` loads `$HOME/.afkconfig` first, then `./.afkconfig`. Local settings override matching global settings.**
 
 4. Prepend `afk` to your command:
 
