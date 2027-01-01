@@ -2,12 +2,13 @@
 
 dotenv () {
   set -a
-  if [ -f .afkconfig ]; then
-    echo "[AFK] Reading .afkconfig from current folder..."
-    . ./.afkconfig
-  elif [ -f "$HOME/.afkconfig" ]; then
+  if [ -f "$HOME/.afkconfig" ]; then
     echo "[AFK] Reading .afkconfig from $HOME..."
     . "$HOME/.afkconfig"
+  fi
+  if [ -f .afkconfig ] && [ "${PWD%/}" != "${HOME%/}" ]; then
+    echo "[AFK] Reading .afkconfig from current folder..."
+    . ./.afkconfig
   fi
   set +a
 }
